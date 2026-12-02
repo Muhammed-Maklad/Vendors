@@ -25,7 +25,7 @@ Tables (from the Excel sheets):
 - Products — Vendor, Product, Category
 - Calendar — build in DAX: `Calendar = CALENDAR(DATE(2021,1,1), DATE(2025,12,31))`, or use the year dimension from VendorRevenue.
 
-Relationships: VendorRevenue[Vendor] → DimVendor[Vendor], SegmentRevenue[Vendor] → DimVendor[Vendor], MarketShare[Vendor] → DimVendor[Vendor], Products[Vendor] → DimVendor[Vendor]. Single direction.
+Relationships: VendorRevenue[Vendor] → DimVendor[Vendor], SegmentRevenue[Vendor] → DimVendor[Vendor], Products[Vendor] → DimVendor[Vendor], EgyptRelevance[Vendor] → DimVendor[Vendor]. Single direction. MarketShare is NOT related to DimVendor: its Vendor column also holds competitors outside the 8-vendor dimension (Arista, H3C, "HPE (incl. Juniper)", "Juniper", "HPE Aruba"), so a relationship would break referential integrity — slice MarketShare by its own Vendor column. Vendor names are normalised to the DimVendor key in the model ("HPE" and "HPE Aruba" → "HPE (HPE Aruba)"); see `pbip/README.md`.
 
 ## 3. DAX measures — copy-paste
 
@@ -72,3 +72,16 @@ git push -u origin main
 ```
 
 You need to run the push from a machine signed in to GitHub as Muhammed-Maklad — I cannot push to your private repo from here without your GitHub access.
+
+## 7. PBIP project (built 2026-12-02)
+
+`pbip/` now holds the real project, not a skeleton — see `pbip/README.md`:
+
+- `pbip/Vendors.pbip` — open in Power BI Desktop.
+- `pbip/Vendors.SemanticModel/model.tmdl` — 8 tables, 7 relationships,
+  9 measures. Data is embedded as M `#table` literals from
+  `data/vendors_data.json`, so no file-path parameter is needed.
+- `pbip/Vendors.Report/report.json` — 5 empty pages (Portal, Market share,
+  Revenue & segments, Forecast, Deep-dive). Add visuals per §4.
+- `tools/build_pbip.py` — regenerates the whole `pbip/` folder from the
+  JSON. Re-run it after rebuilding the data.

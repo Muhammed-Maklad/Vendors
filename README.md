@@ -39,7 +39,7 @@ data/
 docs/
   BUILD_GUIDE.md          how to build the PBIP report from this data
   metrics.json            headline metrics, recomputed from the data
-pbip/                     Power BI project skeleton — see docs/BUILD_GUIDE.md
+pbip/                     Power BI project — open Vendors.pbip in Power BI Desktop; see pbip/README.md
 tools/rebuild.py          rebuild data in one step
 ```
 

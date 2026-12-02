@@ -1,0 +1,608 @@
+model Vendors
+	culture: en-US
+
+	table DimVendor
+		column Vendor
+			dataType: string
+			sourceColumn: Vendor
+			summarizeBy: none
+
+		column HQ
+			dataType: string
+			sourceColumn: HQ
+			summarizeBy: none
+
+		column Founded
+			dataType: int64
+			sourceColumn: Founded
+			summarizeBy: none
+
+		column Employees
+			dataType: string
+			sourceColumn: Employees
+			summarizeBy: none
+
+		column FYEnd
+			dataType: string
+			sourceColumn: FYEnd
+			summarizeBy: none
+
+		measure 'Vendor Count' = DISTINCTCOUNT(DimVendor[Vendor])
+			formatString: "0"
+
+		measure 'Product Count' = COUNTROWS(Products)
+			formatString: "0"
+
+		partition DimVendor = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [Vendor = text, HQ = text, Founded = number, Employees = text, FYEnd = text],
+						{
+							{"Cisco", "USA (San Jose, CA)", 1984, "~86,200 at 26 Jul 2025; ~82,400 at 25 Jul 2026", "July (last Sat)"},
+							{"Huawei", "China (Shenzhen)", 1987, "213,000 (2025)", "December (31 Dec)"},
+							{"Juniper Networks", "USA (Sunnyvale, CA)", 1996, "11,271 (2024, last full year; defunct 2 Jul 2025)", "December (31 Dec)"},
+							{"HPE (HPE Aruba)", "USA (Spring/Houston area, TX)", 2015, "~67,000 at 31 Oct 2025", "October (31 Oct)"},
+							{"Fortinet", "USA (Sunnyvale, CA)", 2000, "15,109 (as of 1 Jan 2025); range ~14-15k", "December (31 Dec)"},
+							{"Palo Alto Networks", "USA (Santa Clara, CA)", 2005, "16,068 (FY2025); 21,921 in FY2026 after acquisitions", "July (31 Jul)"},
+							{"Dell Technologies", "USA (Round Rock, TX)", 1984, "~108,000 at 31 Jan 2025; ~97,000 at 30 Jan 2026", "Jan/Feb (FY labelled by ending year)"},
+							{"Extreme Networks", "USA (Morrisville, NC)", 1996, "~2,894 undated; ~2,881 in 2025 — range ~2,800-2,950", "June (30 Jun)"}
+						}
+					)
+				in
+					Source
+				]
+
+	table VendorRevenue
+		column Vendor
+			dataType: string
+			sourceColumn: Vendor
+			summarizeBy: none
+
+		column Year
+			dataType: int64
+			sourceColumn: Year
+			summarizeBy: none
+
+		column Revenue
+			dataType: double
+			sourceColumn: Revenue
+			summarizeBy: sum
+			formatString: "#,##0.00"
+
+		column Currency
+			dataType: string
+			sourceColumn: Currency
+			summarizeBy: none
+
+		column Notes
+			dataType: string
+			sourceColumn: Notes
+			summarizeBy: none
+
+		measure 'Revenue Selected' = SUM(VendorRevenue[Revenue])
+			formatString: "#,##0.00"
+
+		measure 'Revenue 2025' = CALCULATE([Revenue Selected], VendorRevenue[Year] = 2025)
+			formatString: "#,##0.00"
+
+		measure 'Revenue YoY %' = VAR Prev = CALCULATE([Revenue Selected], VendorRevenue[Year] = MAX(VendorRevenue[Year]) - 1) RETURN DIVIDE([Revenue Selected] - Prev, Prev)
+			formatString: "0.0%"
+
+		partition VendorRevenue = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [Vendor = text, Year = number, Revenue = number, Currency = text, Notes = text],
+						{
+							{"Cisco", 2021, 49.82, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Cisco", 2022, 51.56, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Cisco", 2023, 57.0, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Cisco", 2024, 53.8, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Cisco", 2025, 56.65, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Huawei", 2021, 636.81, "CNY bn", "Huawei Annual Reports. USD disclosed: 2025 $126.02bn, 2024 $118.16bn, 2023 $99.45bn; 2021-22 USD not retrieved"},
+							{"Huawei", 2022, 642.34, "CNY bn", "Huawei Annual Reports. USD disclosed: 2025 $126.02bn, 2024 $118.16bn, 2023 $99.45bn; 2021-22 USD not retrieved"},
+							{"Huawei", 2023, 704.17, "CNY bn", "Huawei Annual Reports. USD disclosed: 2025 $126.02bn, 2024 $118.16bn, 2023 $99.45bn; 2021-22 USD not retrieved"},
+							{"Huawei", 2024, 862.07, "CNY bn", "Huawei Annual Reports. USD disclosed: 2025 $126.02bn, 2024 $118.16bn, 2023 $99.45bn; 2021-22 USD not retrieved"},
+							{"Huawei", 2025, 880.94, "CNY bn", "Huawei Annual Reports. USD disclosed: 2025 $126.02bn, 2024 $118.16bn, 2023 $99.45bn; 2021-22 USD not retrieved"},
+							{"Juniper Networks", 2021, 4.74, "USD bn", "No standalone FY2025 — acquired by HPE 2 Jul 2025, ~$14bn"},
+							{"Juniper Networks", 2022, 5.3, "USD bn", "No standalone FY2025 — acquired by HPE 2 Jul 2025, ~$14bn"},
+							{"Juniper Networks", 2023, 5.56, "USD bn", "No standalone FY2025 — acquired by HPE 2 Jul 2025, ~$14bn"},
+							{"Juniper Networks", 2024, 5.07, "USD bn", "No standalone FY2025 — acquired by HPE 2 Jul 2025, ~$14bn"},
+							{"HPE (HPE Aruba)", 2021, 27.78, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"HPE (HPE Aruba)", 2022, 28.5, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"HPE (HPE Aruba)", 2023, 29.14, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"HPE (HPE Aruba)", 2024, 30.13, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"HPE (HPE Aruba)", 2025, 34.3, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Fortinet", 2021, 3.34, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Fortinet", 2022, 4.42, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Fortinet", 2023, 5.3, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Fortinet", 2024, 5.96, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Fortinet", 2025, 6.8, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Palo Alto Networks", 2021, 4.26, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Palo Alto Networks", 2022, 5.5, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Palo Alto Networks", 2023, 6.89, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Palo Alto Networks", 2024, 8.03, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Palo Alto Networks", 2025, 9.22, "USD bn", "Macrotrends, SEC 10-K-derived"},
+							{"Dell Technologies", 2021, 86.67, "USD bn", "FY2021 ended 29 Jan 2021. FY2026 (ended 30 Jan 2026) $113.54bn"},
+							{"Dell Technologies", 2022, 101.2, "USD bn", "FY2021 ended 29 Jan 2021. FY2026 (ended 30 Jan 2026) $113.54bn"},
+							{"Dell Technologies", 2023, 102.3, "USD bn", "FY2021 ended 29 Jan 2021. FY2026 (ended 30 Jan 2026) $113.54bn"},
+							{"Dell Technologies", 2024, 88.43, "USD bn", "FY2021 ended 29 Jan 2021. FY2026 (ended 30 Jan 2026) $113.54bn"},
+							{"Dell Technologies", 2025, 95.57, "USD bn", "FY2021 ended 29 Jan 2021. FY2026 (ended 30 Jan 2026) $113.54bn"},
+							{"Extreme Networks", 2021, 1.01, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Extreme Networks", 2022, 1.11, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Extreme Networks", 2023, 1.31, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Extreme Networks", 2024, 1.12, "USD bn", "StockAnalysis, 10-K-derived"},
+							{"Extreme Networks", 2025, 1.14, "USD bn", "StockAnalysis, 10-K-derived"}
+						}
+					)
+				in
+					Source
+				]
+
+	table SegmentRevenue
+		column Vendor
+			dataType: string
+			sourceColumn: Vendor
+			summarizeBy: none
+
+		column Segment
+			dataType: string
+			sourceColumn: Segment
+			summarizeBy: none
+
+		column Year
+			dataType: int64
+			sourceColumn: Year
+			summarizeBy: none
+
+		column Revenue
+			dataType: double
+			sourceColumn: Revenue
+			summarizeBy: sum
+			formatString: "#,##0.00"
+
+		column Currency
+			dataType: string
+			sourceColumn: Currency
+			summarizeBy: none
+
+		column Notes
+			dataType: string
+			sourceColumn: Notes
+			summarizeBy: none
+
+		measure 'Segment Revenue' = SUM(SegmentRevenue[Revenue])
+			formatString: "#,##0.00"
+
+		partition SegmentRevenue = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [Vendor = text, Segment = text, Year = number, Revenue = number, Currency = text, Notes = text],
+						{
+							{"Cisco", "Networking", 2022, 29.27, "USD bn", "2021 under current definition does not exist; old 'Secure, Agile Networks' $22.73bn, not comparable"},
+							{"Cisco", "Networking", 2023, 34.57, "USD bn", "2021 under current definition does not exist; old 'Secure, Agile Networks' $22.73bn, not comparable"},
+							{"Cisco", "Networking", 2024, 29.23, "USD bn", "2021 under current definition does not exist; old 'Secure, Agile Networks' $22.73bn, not comparable"},
+							{"Cisco", "Networking", 2025, 28.3, "USD bn", "2021 under current definition does not exist; old 'Secure, Agile Networks' $22.73bn, not comparable"},
+							{"Cisco", "Security", 2021, 3.38, "USD bn", "FY2025 jump reflects Splunk acquisition (closed Mar 2024)"},
+							{"Cisco", "Security", 2022, 3.7, "USD bn", "FY2025 jump reflects Splunk acquisition (closed Mar 2024)"},
+							{"Cisco", "Security", 2023, 3.86, "USD bn", "FY2025 jump reflects Splunk acquisition (closed Mar 2024)"},
+							{"Cisco", "Security", 2024, 5.08, "USD bn", "FY2025 jump reflects Splunk acquisition (closed Mar 2024)"},
+							{"Cisco", "Security", 2025, 8.09, "USD bn", "FY2025 jump reflects Splunk acquisition (closed Mar 2024)"},
+							{"Huawei", "ICT Infrastructure", 2022, 353.98, "CNY bn", "2023 restated as 352.76 in 2024 report; 2024 restated as 365.42 in 2025 report"},
+							{"Huawei", "ICT Infrastructure", 2023, 362.0, "CNY bn", "2023 restated as 352.76 in 2024 report; 2024 restated as 365.42 in 2025 report"},
+							{"Huawei", "ICT Infrastructure", 2024, 369.9, "CNY bn", "2023 restated as 352.76 in 2024 report; 2024 restated as 365.42 in 2025 report"},
+							{"Huawei", "ICT Infrastructure", 2025, 375.01, "CNY bn", "2023 restated as 352.76 in 2024 report; 2024 restated as 365.42 in 2025 report"},
+							{"Huawei", "Consumer", 2022, 214.46, "CNY bn", ""},
+							{"Huawei", "Consumer", 2023, 251.5, "CNY bn", ""},
+							{"Huawei", "Consumer", 2024, 339.01, "CNY bn", ""},
+							{"Huawei", "Consumer", 2025, 344.47, "CNY bn", ""},
+							{"Huawei", "Cloud Computing", 2022, 45.34, "CNY bn", ""},
+							{"Huawei", "Cloud Computing", 2023, 55.29, "CNY bn", ""},
+							{"Huawei", "Cloud Computing", 2024, 38.52, "CNY bn", ""},
+							{"Huawei", "Cloud Computing", 2025, 32.16, "CNY bn", ""},
+							{"Huawei", "Digital Power", 2022, 50.81, "CNY bn", ""},
+							{"Huawei", "Digital Power", 2023, 52.61, "CNY bn", ""},
+							{"Huawei", "Digital Power", 2024, 68.68, "CNY bn", ""},
+							{"Huawei", "Digital Power", 2025, 77.31, "CNY bn", ""},
+							{"Juniper Networks", "Enterprise (vertical)", 2021, 1.67, "USD bn", "Acquired 2025"},
+							{"Juniper Networks", "Enterprise (vertical)", 2022, 2.02, "USD bn", "Acquired 2025"},
+							{"Juniper Networks", "Enterprise (vertical)", 2023, 2.56, "USD bn", "Acquired 2025"},
+							{"Juniper Networks", "Enterprise (vertical)", 2024, 2.34, "USD bn", "Acquired 2025"},
+							{"Juniper Networks", "Service Provider (vertical)", 2021, 1.84, "USD bn", ""},
+							{"Juniper Networks", "Service Provider (vertical)", 2022, 1.89, "USD bn", ""},
+							{"Juniper Networks", "Service Provider (vertical)", 2023, 1.84, "USD bn", ""},
+							{"Juniper Networks", "Service Provider (vertical)", 2024, 1.5, "USD bn", ""},
+							{"Juniper Networks", "Cloud (vertical)", 2021, 1.23, "USD bn", ""},
+							{"Juniper Networks", "Cloud (vertical)", 2022, 1.39, "USD bn", ""},
+							{"Juniper Networks", "Cloud (vertical)", 2023, 1.16, "USD bn", ""},
+							{"Juniper Networks", "Cloud (vertical)", 2024, 1.24, "USD bn", ""},
+							{"Juniper Networks", "Wide Area Networking (2024 solution)", 2024, 1.47, "USD bn", "2024 only in source"},
+							{"Juniper Networks", "Data Center (2024 solution)", 2024, 0.81, "USD bn", "2024 only"},
+							{"Juniper Networks", "Campus & Branch (2024 solution)", 2024, 1.17, "USD bn", "2024 only"},
+							{"HPE (HPE Aruba)", "Intelligent Edge / Networking", 2021, 3.29, "USD bn", "FY2025 incl. Juniper from 2 Jul 2025 — break in series; FY2021-22 from Raymond James broker note"},
+							{"HPE (HPE Aruba)", "Intelligent Edge / Networking", 2022, 3.62, "USD bn", "FY2025 incl. Juniper from 2 Jul 2025 — break in series; FY2021-22 from Raymond James broker note"},
+							{"HPE (HPE Aruba)", "Intelligent Edge / Networking", 2023, 5.38, "USD bn", "FY2025 incl. Juniper from 2 Jul 2025 — break in series; FY2021-22 from Raymond James broker note"},
+							{"HPE (HPE Aruba)", "Intelligent Edge / Networking", 2024, 4.53, "USD bn", "FY2025 incl. Juniper from 2 Jul 2025 — break in series; FY2021-22 from Raymond James broker note"},
+							{"HPE (HPE Aruba)", "Intelligent Edge / Networking", 2025, 6.85, "USD bn", "FY2025 incl. Juniper from 2 Jul 2025 — break in series; FY2021-22 from Raymond James broker note"},
+							{"Fortinet", "Product", 2021, 1.26, "USD bn", ""},
+							{"Fortinet", "Product", 2022, 1.78, "USD bn", ""},
+							{"Fortinet", "Product", 2023, 1.93, "USD bn", ""},
+							{"Fortinet", "Product", 2024, 1.91, "USD bn", ""},
+							{"Fortinet", "Product", 2025, 2.22, "USD bn", ""},
+							{"Fortinet", "Security subscription", 2021, 1.13, "USD bn", ""},
+							{"Fortinet", "Security subscription", 2022, 1.43, "USD bn", ""},
+							{"Fortinet", "Security subscription", 2023, 1.9, "USD bn", ""},
+							{"Fortinet", "Security subscription", 2024, 2.32, "USD bn", ""},
+							{"Fortinet", "Security subscription", 2025, 2.63, "USD bn", ""},
+							{"Fortinet", "Technical support & other", 2021, 0.96, "USD bn", ""},
+							{"Fortinet", "Technical support & other", 2022, 1.21, "USD bn", ""},
+							{"Fortinet", "Technical support & other", 2023, 1.48, "USD bn", ""},
+							{"Fortinet", "Technical support & other", 2024, 1.73, "USD bn", ""},
+							{"Fortinet", "Technical support & other", 2025, 1.95, "USD bn", ""},
+							{"Palo Alto Networks", "Product", 2021, 1.12, "USD bn", ""},
+							{"Palo Alto Networks", "Product", 2022, 1.36, "USD bn", ""},
+							{"Palo Alto Networks", "Product", 2023, 1.58, "USD bn", ""},
+							{"Palo Alto Networks", "Product", 2024, 1.6, "USD bn", ""},
+							{"Palo Alto Networks", "Product", 2025, 1.8, "USD bn", ""},
+							{"Palo Alto Networks", "Subscription & support", 2021, 3.14, "USD bn", ""},
+							{"Palo Alto Networks", "Subscription & support", 2022, 4.14, "USD bn", ""},
+							{"Palo Alto Networks", "Subscription & support", 2023, 5.31, "USD bn", ""},
+							{"Palo Alto Networks", "Subscription & support", 2024, 6.42, "USD bn", ""},
+							{"Palo Alto Networks", "Subscription & support", 2025, 7.42, "USD bn", ""},
+							{"Dell Technologies", "Infrastructure Solutions Group (ISG)", 2022, 34.37, "USD bn", "No standalone networking revenue; AI servers FY2024 $1.87bn, FY2025 $9.29bn"},
+							{"Dell Technologies", "Infrastructure Solutions Group (ISG)", 2023, 38.36, "USD bn", "No standalone networking revenue; AI servers FY2024 $1.87bn, FY2025 $9.29bn"},
+							{"Dell Technologies", "Infrastructure Solutions Group (ISG)", 2024, 33.89, "USD bn", "No standalone networking revenue; AI servers FY2024 $1.87bn, FY2025 $9.29bn"},
+							{"Dell Technologies", "Infrastructure Solutions Group (ISG)", 2025, 43.59, "USD bn", "No standalone networking revenue; AI servers FY2024 $1.87bn, FY2025 $9.29bn"},
+							{"Extreme Networks", "Product", 2021, 0.7, "USD bn", ""},
+							{"Extreme Networks", "Product", 2022, 0.76, "USD bn", ""},
+							{"Extreme Networks", "Product", 2023, 0.93, "USD bn", ""},
+							{"Extreme Networks", "Product", 2024, 0.7, "USD bn", ""},
+							{"Extreme Networks", "Product", 2025, 0.7, "USD bn", ""},
+							{"Extreme Networks", "Subscription & support", 2021, 0.31, "USD bn", ""},
+							{"Extreme Networks", "Subscription & support", 2022, 0.35, "USD bn", ""},
+							{"Extreme Networks", "Subscription & support", 2023, 0.38, "USD bn", ""},
+							{"Extreme Networks", "Subscription & support", 2024, 0.42, "USD bn", ""},
+							{"Extreme Networks", "Subscription & support", 2025, 0.44, "USD bn", ""}
+						}
+					)
+				in
+					Source
+				]
+
+	table MarketShare
+		column Market
+			dataType: string
+			sourceColumn: Market
+			summarizeBy: none
+
+		column Year
+			dataType: int64
+			sourceColumn: Year
+			summarizeBy: none
+
+		column Period
+			dataType: string
+			sourceColumn: Period
+			summarizeBy: none
+
+		column MarketSize
+			dataType: double
+			sourceColumn: MarketSize
+			summarizeBy: none
+			formatString: "#,##0.0"
+
+		column Vendor
+			dataType: string
+			sourceColumn: Vendor
+			summarizeBy: none
+
+		column SharePct
+			dataType: double
+			sourceColumn: SharePct
+			summarizeBy: none
+			formatString: "#,##0.0"
+
+		column Rank
+			dataType: double
+			sourceColumn: Rank
+			summarizeBy: none
+
+		column SourceNote
+			dataType: string
+			sourceColumn: SourceNote
+			summarizeBy: none
+
+		measure 'Switch Share (full-year)' = CALCULATE(MAX(MarketShare[SharePct]), MarketShare[Market] = "Ethernet switch", MarketShare[Period] = "Full-year") / 100
+			formatString: "0.0%"
+
+		measure 'WLAN Share (full-year)' = CALCULATE(MAX(MarketShare[SharePct]), MarketShare[Market] = "Enterprise WLAN", MarketShare[Period] = "Full-year") / 100
+			formatString: "0.0%"
+
+		measure 'Market Size (USD bn)' = MAX(MarketShare[MarketSize])
+			formatString: "#,##0.0"
+
+		partition MarketShare = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [Market = text, Year = number, Period = text, MarketSize = number, Vendor = text, SharePct = number, Rank = number, SourceNote = text],
+						{
+							{"Ethernet switch", 2024, "Full-year", 41.8, "Cisco", 35.9, 1.0, "IDC 17 Mar 2025"},
+							{"Ethernet switch", 2024, "Full-year", 41.8, "Huawei", 10.5, 3.0, "IDC 17 Mar 2025"},
+							{"Ethernet switch", 2024, "Full-year", 41.8, "HPE", 5.8, null, "IDC 17 Mar 2025"},
+							{"Ethernet switch", 2024, "Full-year", 41.8, "Arista", 13.0, 2.0, "IDC 17 Mar 2025"},
+							{"Ethernet switch", 2024, "Full-year", 41.8, "H3C", 4.4, null, "IDC 17 Mar 2025"},
+							{"Ethernet switch", 2025, "Q4 only", 55.1, "Cisco", 27.6, 1.0, "IDC blog — Q4 only, NOT full-year"},
+							{"Ethernet switch", 2025, "Q4 only", 55.1, "Huawei", 10.6, 3.0, "IDC blog — Q4 only"},
+							{"Ethernet switch", 2025, "Q4 only", 55.1, "HPE (incl. Juniper)", 6.7, null, "IDC blog — Q4 only"},
+							{"Ethernet switch", 2025, "Q4 only", 55.1, "Arista", 12.6, 2.0, "IDC blog — Q4 only"},
+							{"Enterprise router", 2024, "Full-year", 13.3, "Huawei", 29.22, null, "IDC 17 Mar 2025"},
+							{"Enterprise router", 2024, "Full-year", 13.3, "Cisco", null, null, "IDC — share % not stated in public release; revenue -28.2% FY"},
+							{"Enterprise router", 2024, "Full-year", 13.3, "H3C", 2.3, null, "IDC 17 Mar 2025"},
+							{"Enterprise router", 2025, "Q4 only", null, "Cisco", 30.6, null, "IDC blog — Q4 only"},
+							{"Enterprise router", 2025, "Q4 only", null, "Huawei", 30.2, null, "IDC blog — Q4 only"},
+							{"Enterprise WLAN", 2024, "Full-year", 9.4, "Cisco", 39.5, 1.0, "IDC 17 Mar 2025; $3.7bn"},
+							{"Enterprise WLAN", 2024, "Full-year", 9.4, "HPE Aruba", 15.2, 2.0, "IDC 17 Mar 2025; $1.4bn"},
+							{"Enterprise WLAN", 2024, "Full-year", 9.4, "Huawei", 9.0, 3.0, "IDC 17 Mar 2025; $0.85bn"},
+							{"Enterprise WLAN", 2024, "Full-year", 9.4, "Juniper", 5.1, null, "IDC 17 Mar 2025; $0.48bn"},
+							{"Enterprise WLAN", 2025, "Full-year", 10.5, "Cisco", 37.2, 1.0, "IDC Mar 2026; $3.9bn"},
+							{"Enterprise WLAN", 2025, "Full-year", 10.5, "HPE (incl. Juniper)", 19.7, 2.0, "IDC Mar 2026; $2.0bn"},
+							{"Enterprise WLAN", 2025, "Full-year", 10.5, "Huawei", 9.6, null, "IDC Mar 2026; $1.0bn"},
+							{"Network firewall / security appliance", 2024, "Q4 only", 5.06, "Fortinet", 18.95, 1.0, "IDC 6 Mar 2025; $959m; Q4 only"},
+							{"Network firewall / security appliance", 2024, "Q4 only", 5.06, "Palo Alto Networks", 18.71, 1.0, "IDC 6 Mar 2025; $947m; Q4 only, tied 1st"},
+							{"Network firewall / security appliance", 2024, "Q4 only", 5.06, "Cisco", 11.44, 3.0, "IDC 6 Mar 2025; $579m; Q4 only"}
+						}
+					)
+				in
+					Source
+				]
+
+	table Products
+		column Vendor
+			dataType: string
+			sourceColumn: Vendor
+			summarizeBy: none
+
+		column Product
+			dataType: string
+			sourceColumn: Product
+			summarizeBy: none
+
+		column Category
+			dataType: string
+			sourceColumn: Category
+			summarizeBy: none
+
+		partition Products = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [Vendor = text, Product = text, Category = text],
+						{
+							{"Cisco", "Catalyst 9300/9300X", "Switch (campus access/distribution)"},
+							{"Cisco", "Catalyst 9500/9600", "Switch (campus core)"},
+							{"Cisco", "Nexus 9000", "Switch (data centre)"},
+							{"Cisco", "Catalyst 8000 / ASR 1000", "Router"},
+							{"Cisco", "Secure Firewall 3100/4200 (ex-Firepower)", "Firewall"},
+							{"Cisco", "Catalyst 9100 / CW9170 Wi-Fi 7 AP; Meraki MR", "Wireless AP"},
+							{"Huawei", "CloudEngine S16700 / S12700E", "Switch (campus core)"},
+							{"Huawei", "CloudEngine 16800", "Switch (data centre)"},
+							{"Huawei", "NetEngine 8000 / AR8000", "Router"},
+							{"Huawei", "HiSecEngine USG6600 / USG12000 AI Firewall", "Firewall"},
+							{"Huawei", "AirEngine 8771-X1T / 6776 (Wi-Fi 7)", "Wireless AP"},
+							{"Juniper Networks", "MX Series", "Router"},
+							{"Juniper Networks", "PTX Series", "Router (core/transport)"},
+							{"Juniper Networks", "QFX Series", "Switch (data centre)"},
+							{"Juniper Networks", "EX Series", "Switch (campus)"},
+							{"Juniper Networks", "SRX Series", "Firewall"},
+							{"Juniper Networks", "Mist AP45/AP43", "Wireless AP"},
+							{"HPE (HPE Aruba)", "CX 6300 / 6400", "Switch (campus)"},
+							{"HPE (HPE Aruba)", "CX 8325 / 8360", "Switch (data centre)"},
+							{"HPE (HPE Aruba)", "CX 10000 (DPU, with firewall)", "Switch / Firewall"},
+							{"HPE (HPE Aruba)", "AP 730 / 750 (Wi-Fi 7)", "Wireless AP"},
+							{"HPE (HPE Aruba)", "EdgeConnect SD-WAN", "Router (SD-WAN)"},
+							{"Fortinet", "FortiGate 600F / 1800F / 4800F", "Firewall"},
+							{"Fortinet", "FortiSwitch 600 / 1000 series", "Switch"},
+							{"Fortinet", "FortiAP 441K / 443K (Wi-Fi 7)", "Wireless AP"},
+							{"Fortinet", "FortiGate SD-WAN (firewall-based)", "Router function — no standalone router line"},
+							{"Palo Alto Networks", "PA-5400 / PA-7000 Series", "Firewall"},
+							{"Palo Alto Networks", "VM-Series / CN-Series", "Firewall (virtual/container)"},
+							{"Palo Alto Networks", "Prisma SD-WAN", "Router (SD-WAN)"},
+							{"Palo Alto Networks", "Prisma Access (SASE)", "Security platform — no switch or wireless AP product"},
+							{"Dell Technologies", "PowerSwitch Z9864F-ON (800G)", "Switch (data centre spine)"},
+							{"Dell Technologies", "PowerSwitch Z9432F-ON", "Switch (data centre)"},
+							{"Dell Technologies", "PowerSwitch S5248F-ON", "Switch (data centre leaf)"},
+							{"Dell Technologies", "PowerSwitch N3248X-ON", "Switch (campus/edge)"},
+							{"Dell Technologies", "—", "No firewall, router or wireless AP flagship"},
+							{"Extreme Networks", "ExtremeSwitching 5520 / 5420", "Switch (campus edge/aggregation)"},
+							{"Extreme Networks", "ExtremeSwitching 7520 / 7720", "Switch (core/data centre)"},
+							{"Extreme Networks", "AP5020 (Wi-Fi 7)", "Wireless AP"},
+							{"Extreme Networks", "AP4020 (Wi-Fi 7)", "Wireless AP"},
+							{"Extreme Networks", "SLX 9540", "Switch Router"},
+							{"Extreme Networks", "—", "No standalone firewall; security via Fabric/ExtremeCloud IQ"}
+						}
+					)
+				in
+					Source
+				]
+
+	table EgyptRelevance
+		column Vendor
+			dataType: string
+			sourceColumn: Vendor
+			summarizeBy: none
+
+		column Item
+			dataType: string
+			sourceColumn: Item
+			summarizeBy: none
+
+		column DateNote
+			dataType: string
+			sourceColumn: DateNote
+			summarizeBy: none
+
+		column SourceURL
+			dataType: string
+			sourceColumn: SourceURL
+			summarizeBy: none
+
+		partition EgyptRelevance = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [Vendor = text, Item = text, DateNote = text, SourceURL = text],
+						{
+							{"Cisco", "MoU with Egypt Ministry of Communications and IT to expand AI use across government and priority sectors, with PM Mostafa Madbouly and CEO Chuck Robbins", "Ahram Online — date not verified in source, do not state a date", "https://english.ahram.org.eg/UI/Front/Inner.aspx?NewsContentID=575694"},
+							{"Cisco", "EGPC–Cisco framework agreement to support digital transformation and secure petroleum-sector infrastructure, EGYPS 2023", "15 Feb 2023", "https://www.petroleum.gov.eg/en/media-center/news/news-pages/Pages/mop_15022023_05.aspx"},
+							{"Cisco", "Cisco Networking Academy partnership with Ain Shams University (first Cisco Academy on a university campus, Faculty of Business)", "Ain Shams University", "https://www.asu.edu.eg/related-news/Cyber?page=3"},
+							{"Huawei", "EMC (Egyptian Maintenance Company) – Huawei Technologies Egypt MoU on ICT infrastructure for digital transformation in oil & gas, EGYPS 2023", "15 Feb 2023", "https://www.petroleum.gov.eg/en/media-center/news/news-pages/Pages/mop_15022023_05.aspx"},
+							{"Huawei", "Huawei Egypt Partner Summit 2026, Four Seasons Nile Plaza, Cairo; Huawei Academy at Ain Shams University honoured", "2026", "https://www.asu.edu.eg/related-news/Cyber?page=3"},
+							{"Huawei", "EMEA revenue CNY 161,356m in 2025 vs CNY 148,355m in 2024 (EMEA total, not Egypt-specific)", "Huawei 2025 Annual Report, verified live 2026-12-02", "https://www.huawei.com/en/annual-report/2025"},
+							{"HPE (HPE Aruba)", "HPE Aruba Networking at 2024 EMEA Stakeholder Conference (Hospitality & Real Estate), Dubai, showcasing Wi-Fi 7 — indicative only", "5-7 Nov 2024", "Social-media summary in search results; no primary press release retrieved"},
+							{"Juniper Networks", "No Egypt-specific public source found", "—", "—"},
+							{"Fortinet", "No Egypt-specific public source found", "—", "—"},
+							{"Palo Alto Networks", "No Egypt-specific public source found", "—", "—"},
+							{"Dell Technologies", "No Egypt-specific public source found", "—", "—"},
+							{"Extreme Networks", "No Egypt-specific public source found", "—", "—"}
+						}
+					)
+				in
+					Source
+				]
+
+	table Sources
+		column SourceID
+			dataType: string
+			sourceColumn: SourceID
+			summarizeBy: none
+
+		column Source
+			dataType: string
+			sourceColumn: Source
+			summarizeBy: none
+
+		column URL
+			dataType: string
+			sourceColumn: URL
+			summarizeBy: none
+
+		column Note
+			dataType: string
+			sourceColumn: Note
+			summarizeBy: none
+
+		partition Sources = m
+			mode: import
+			source:
+				expression:
+				[
+				let
+					Source = #table(
+						type table [SourceID = text, Source = text, URL = text, Note = text],
+						{
+							{"S1", "Huawei 2025 Annual Report", "https://www.huawei.com/en/annual-report/2025", "Verified live 2026-12-02, publ. 31 Mar 2026"},
+							{"S2", "IDC Ethernet Switch Tracker 4Q24", "https://www.idc.com/resource-center/press-releases/idcs-worldwide-quarterly-ethernet-switch-tracker-shows-double-digit-increases-in-4q24-fueled-by-datacenter-demand-despite-13-3-year-over-year-growth-in-4q24-overall-market-declined-5-4-for/", "Verified live 2026-12-02, 17 Mar 2025"},
+							{"S3", "IDC WLAN Tracker 4Q24", "https://www.idc.com/resource-center/press-releases/enterprise-wlan-market-grew-3-2-in-fourth-quarter-of-2024-according-to-idc-worldwide-wlan-tracker-adoption-of-wi-fi-6e-and-wi-fi-7-standards-drive-growth/", "Verified live 2026-12-02, 17 Mar 2025"},
+							{"S4", "IDC Security Appliance Tracker 4Q24", "https://www.idc.com/resource-center/press-releases/steady-and-resilient-security-appliance-market-grows-1-5-to-5-1b-in-4q24-with-emea-leading-at-12-4-and-global-shipments-up-2-7-according-to-idc/", "Verified live 2026-12-02, 6 Mar 2025"},
+							{"S5", "StockAnalysis / Macrotrends (10-K-derived aggregators)", "https://stockanalysis.com/stocks/hpe/revenue/", "Index — figures derived from SEC 10-K XBRL"},
+							{"S6", "Huawei 2024 / 2023 Annual Reports", "https://www.huawei.com/en/annual-report/2024", "Index"}
+						}
+					)
+				in
+					Source
+				]
+
+	table Calendar
+
+		column Date
+			dataType: dateTime
+			sourceColumn: Date
+			summarizeBy: none
+
+		calculated column Year = YEAR('Calendar'[Date])
+			dataType: int64
+
+		partition Calendar = calculated
+			mode: import
+			source:
+				expression:
+				[
+				CALENDAR(DATE(2021, 1, 1), DATE(2025, 12, 31))
+				]
+
+	relationship VendorRevenue_DimVendor
+		fromColumn: VendorRevenue.Vendor
+		toColumn: DimVendor.Vendor
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship SegmentRevenue_DimVendor
+		fromColumn: SegmentRevenue.Vendor
+		toColumn: DimVendor.Vendor
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Products_DimVendor
+		fromColumn: Products.Vendor
+		toColumn: DimVendor.Vendor
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship EgyptRelevance_DimVendor
+		fromColumn: EgyptRelevance.Vendor
+		toColumn: DimVendor.Vendor
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship VendorRevenue_Calendar
+		fromColumn: VendorRevenue.Year
+		toColumn: Calendar.Year
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship SegmentRevenue_Calendar
+		fromColumn: SegmentRevenue.Year
+		toColumn: Calendar.Year
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship MarketShare_Calendar
+		fromColumn: MarketShare.Year
+		toColumn: Calendar.Year
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true

@@ -1,0 +1,55 @@
+{
+  "name": "Vendors",
+  "sections": [
+    {
+      "name": "466ce60e-20dc-5d58-b425-f01d8a573028",
+      "displayName": "1. Portal",
+      "filters": "{}",
+      "ordinal": 0,
+      "visualContainers": [],
+      "config": "{}",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "255576ee-4773-5c49-92ee-bc7cd7b931e5",
+      "displayName": "2. Market share",
+      "filters": "{}",
+      "ordinal": 1,
+      "visualContainers": [],
+      "config": "{}",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "354a242c-9aff-5bad-98f7-bdf168dc4262",
+      "displayName": "3. Revenue & segments",
+      "filters": "{}",
+      "ordinal": 2,
+      "visualContainers": [],
+      "config": "{}",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "1c2fec7b-7f7e-51fa-9556-3b37dae5d3d2",
+      "displayName": "4. Forecast",
+      "filters": "{}",
+      "ordinal": 3,
+      "visualContainers": [],
+      "config": "{}",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "53a39fbe-56bd-585a-b084-a1d1e9b660f2",
+      "displayName": "5. Deep-dive",
+      "filters": "{}",
+      "ordinal": 4,
+      "visualContainers": [],
+      "config": "{}",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}
